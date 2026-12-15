@@ -22,19 +22,9 @@ jobs:
         echo "commitHash=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
     - name: Compare Commit Hash
-      id: cacheHash
-      uses: actions/cache@main
-      with:
-        path: commitHash
-        key: HEAD-${{ github.sha }}
-        restore-keys: HEAD-
-
-    - name: Save New Commit Hash
-      id: save
+      id: compare
       run: |
-        if [ -f ${GITHUB_WORKSPACE}/commitHash ];then
-          cacheVer=$(cat ${GITHUB_WORKSPACE}/commitHash)
-        fi
+        cacheVer=hsha=$(curl -sL https://api.github.com/repos/hubbylei/Magisk-Files/commits | jq -r .[0].commit.message | awk -F "-" '{print $1}')
         getVer=${{ steps.getHash.outputs.commitHash }}
         echo "CacheVer: ${cacheVer}"
         echo "getVer: ${getVer}"
@@ -47,7 +37,7 @@ jobs:
         fi
 
     - name: Build
-      if: steps.save.outputs.build == 'true'
+      if: steps.compare.outputs.build == 'true'
       uses: peter-evans/repository-dispatch@main
       with:
         token: ${{ secrets.MAGISK_BUILD_CHECK }}
