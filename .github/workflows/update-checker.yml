@@ -19,20 +19,18 @@ jobs:
       id: getHash
       run: |
         git clone --depth 1 $REPO_URL -b $REPO_BRANCH .
-        echo "commitHash=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        echo "commitHash=$(git rev-parse HEAD | cut -c 1-8)" >> "$GITHUB_OUTPUT"
 
     - name: Compare Commit Hash
       id: compare
       run: |
-        cacheVer=hsha=$(curl -sL https://api.github.com/repos/hubbylei/Magisk-Files/commits | jq -r .[0].commit.message | awk -F "-" '{print $1}')
+        cacheVer=$(curl -sL https://api.github.com/repos/hubbylei/Magisk-Files/commits | jq -r .[0].commit.message | awk -F "-" '{print $1}')
         getVer=${{ steps.getHash.outputs.commitHash }}
         echo "CacheVer: ${cacheVer}"
         echo "getVer: ${getVer}"
         if [ "${cacheVer}" == "${getVer}" ];then
           echo "build=false" >> "$GITHUB_OUTPUT"
         else
-          echo ${getVer} > ${GITHUB_WORKSPACE}/commitHash
-          touch ${GITHUB_WORKSPACE}/commitHash
           echo "build=true" >> "$GITHUB_OUTPUT"
         fi
 
